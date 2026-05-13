@@ -189,6 +189,30 @@ void testProjectUnproject() {
 }
 
 template <typename CamT>
+void testDistortJacobian() {
+  Eigen::aligned_vector<CamT> test_cams = CamT::getTestProjections();
+
+  using Vec2 = typename CamT::Vec2;
+  using Mat22 = typename CamT::Mat22;
+
+  for (const CamT &cam : test_cams) {
+    const Vec2 undist{0.1, -0.2};
+    Mat22 J;
+    Vec2 dist;
+    cam.distort(undist, dist, &J);
+
+    test_jacobian(
+        "d_dist_d_undist", J,
+        [&](const Vec2 &x) {
+          Vec2 d;
+          cam.distort(undist + x, d);
+          return d;
+        },
+        Vec2::Zero());
+  }
+}
+
+template <typename CamT>
 void testUnprojectJacobians() {
   Eigen::aligned_vector<CamT> test_cams = CamT::getTestProjections();
 
@@ -316,6 +340,13 @@ TEST(CameraTestCase, PinholeRadtan8ProjectJacobiansFloat) {
   testProjectJacobian<basalt::PinholeRadtan8Camera<float>>();
 }
 
+TEST(CameraTestCase, PinholeRadtan4ProjectJacobians) {
+  testProjectJacobian<basalt::PinholeRadtan4Camera<double>>();
+}
+TEST(CameraTestCase, PinholeRadtan4ProjectJacobiansFloat) {
+  testProjectJacobian<basalt::PinholeRadtan4Camera<float>>();
+}
+
 TEST(CameraTestCase, UnifiedProjectJacobians) {
   testProjectJacobian<basalt::UnifiedCamera<double>>();
 }
@@ -366,6 +397,20 @@ TEST(CameraTestCase, PinholeRadtan8ProjectUnproject) {
 }
 TEST(CameraTestCase, PinholeRadtan8ProjectUnprojectFloat) {
   testProjectUnproject<basalt::PinholeRadtan8Camera<float>>();
+}
+
+TEST(CameraTestCase, PinholeRadtan4ProjectUnproject) {
+  testProjectUnproject<basalt::PinholeRadtan4Camera<double>>();
+}
+TEST(CameraTestCase, PinholeRadtan4ProjectUnprojectFloat) {
+  testProjectUnproject<basalt::PinholeRadtan4Camera<float>>();
+}
+
+TEST(CameraTestCase, PinholeRadtan4DistortJacobian) {
+  testDistortJacobian<basalt::PinholeRadtan4Camera<double>>();
+}
+TEST(CameraTestCase, PinholeRadtan4DistortJacobianFloat) {
+  testDistortJacobian<basalt::PinholeRadtan4Camera<float>>();
 }
 
 TEST(CameraTestCase, UnifiedProjectUnproject) {
@@ -477,6 +522,13 @@ TEST(CameraTestCase, PinholeRadtan8ProjectJacobians3) {
 }
 TEST(CameraTestCase, PinholeRadtan8ProjectJacobiansFloat3) {
   testProjectJacobian3<basalt::PinholeRadtan8Camera<float>>();
+}
+
+TEST(CameraTestCase, PinholeRadtan4ProjectJacobians3) {
+  testProjectJacobian3<basalt::PinholeRadtan4Camera<double>>();
+}
+TEST(CameraTestCase, PinholeRadtan4ProjectJacobiansFloat3) {
+  testProjectJacobian3<basalt::PinholeRadtan4Camera<float>>();
 }
 
 TEST(CameraTestCase, UnifiedProjectJacobians3) {
